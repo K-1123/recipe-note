@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe Note</title>
+<style>
+:root{--ink:#282820;--muted:#77786e;--paper:#fbfaf6;--card:#fff;--line:#e9e6dc;--green:#526b4d;--soft:#edf1e8;--orange:#c47b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;background:var(--green);color:white;font-weight:650}button.secondary{background:#f0efe9;color:var(--ink);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--green);padding:8px}
+header{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw;position:sticky;top:0;z-index:5}
+.brand{font-family:Georgia,serif;font-size:24px;letter-spacing:-.6px}.brand span{color:var(--green)}.topright{display:flex;gap:10px;align-items:center}.avatar{width:34px;height:34px;border-radius:50%;background:#e8ddcd;display:grid;place-items:center;font-weight:700}
+.layout{display:grid;grid-template-columns:220px 1fr;max-width:1320px;margin:auto;min-height:calc(100vh - 68px)}
+aside{padding:28px 18px;border-right:1px solid var(--line)}.nav{display:flex;flex-direction:column;gap:6px}.nav button{background:transparent;color:#62645b;text-align:left;font-weight:550}.nav button.active{background:var(--soft);color:var(--green)}
+main{padding:34px clamp(20px,4vw,58px) 70px;min-width:0}.eyebrow{font-size:11px;letter-spacing:1.7px;color:var(--muted);font-weight:700}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin:9px 0 24px}.heading h1{font:500 34px Georgia,serif;margin:0}.sub{color:var(--muted);font-size:14px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 32px}.stat,.panel,.recipe,.empty,.formbox{background:var(--card);border:1px solid var(--line);border-radius:17px}.stat{padding:17px 19px}.stat strong{display:block;font:500 28px Georgia,serif;margin-top:5px}.stat small{color:var(--muted)}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px}.sectionhead h2{font:500 21px Georgia,serif;margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.recipe{overflow:hidden;cursor:pointer;transition:.15s}.recipe:hover{transform:translateY(-2px);box-shadow:0 8px 24px #29291a0d}.foodimg{height:145px;background:linear-gradient(135deg,#e8e1d2,#c9d0bd);display:grid;place-items:center;font-size:54px}.recipebody{padding:14px}.recipebody h3{font:500 19px Georgia,serif;margin:0 0 7px}.meta{font-size:12px;color:var(--muted)}.tag{display:inline-block;background:var(--soft);color:var(--green);border-radius:30px;padding:4px 9px;font-size:11px;margin:9px 4px 0 0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.toolbar input,.toolbar select,.field input,.field textarea,.field select{border:1px solid var(--line);background:white;border-radius:11px;padding:11px 12px;color:var(--ink);width:100%}.toolbar input{max-width:340px}.panel{padding:22px}.panel h2{font:500 22px Georgia,serif;margin:0 0 16px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}.field label{font-size:12px;color:var(--muted);font-weight:700}.field.full{grid-column:1/-1}.field textarea{min-height:100px;resize:vertical}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.drop{border:1.5px dashed #c9c9ba;border-radius:16px;padding:30px;text-align:center;background:#fafaf6}.drop input{max-width:100%;margin-top:12px}.muted{color:var(--muted);font-size:13px}.notice{background:#f7f2e9;border:1px solid #eadfcf;border-radius:12px;padding:12px 14px;color:#73583e;font-size:13px;margin:15px 0}
+.recipe-detail{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.recipe-detail .panel{min-width:0}.ingredients{width:100%;border-collapse:collapse}.ingredients td{border-bottom:1px solid var(--line);padding:10px 3px;font-size:14px}.ingredients td:last-child{text-align:right;color:var(--muted)}.steps li{padding:7px 0;line-height:1.65}.member{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.member:last-child{border:0}
+.hidden{display:none!important}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#282820;color:white;padding:12px 18px;border-radius:30px;z-index:10;font-size:13px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{padding:9px 14px;border-right:0;border-bottom:1px solid var(--line);overflow:auto}.nav{flex-direction:row;min-width:max-content}.nav button{font-size:13px;padding:9px 12px}main{padding:25px 18px 60px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.recipe-detail{grid-template-columns:1fr}}
+@media(max-width:520px){header{padding:0 16px}.topright .label{display:none}.heading{align-items:flex-start;flex-direction:column}.heading h1{font-size:30px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:23px}.cards{grid-template-columns:1fr 1fr}.foodimg{height:110px}.recipebody{padding:11px}.recipebody h3{font-size:16px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+@media print{header,aside,.no-print{display:none!important}.layout{display:block}main{padding:0}.panel,.recipe{break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="brand">Recipe <span>Note</span></div><div class="topright"><span class="muted label">共有スペース · 3人</span><div class="avatar">K</div></div></header>
+<div class="layout">
+<aside><nav class="nav">
+<button class="active" data-page="home">⌂　ホーム</button><button data-page="library">▤　レシピ一覧</button><button data-page="scan">＋　レシピを取り込む</button><button data-page="shared">♧　共有メンバー</button>
+</nav></aside>
+<main>
+<section id="home" class="page">
+<div class="eyebrow">YOUR PERSONAL RECIPE LIBRARY</div><div class="heading"><div><h1>おかえりなさい。</h1><div class="sub">今日も、レシピをひとつずつ。</div></div><button onclick="show('scan')">＋ レシピを追加</button></div>
+<div class="stats"><div class="stat"><small>保存したレシピ</small><strong id="totalCount">3</strong></div><div class="stat"><small>お気に入り</small><strong id="favCount">1</strong></div><div class="stat"><small>共有メンバー</small><strong>3</strong></div></div>
+<div class="sectionhead"><h2>最近のレシピ</h2><button class="ghost" onclick="show('library')">すべて見る →</button></div><div class="cards" id="homeCards"></div>
+</section>
+<section id="library" class="page hidden">
+<div class="eyebrow">ALL RECIPES</div><div class="heading"><div><h1>レシピ一覧</h1><div class="sub">みんなで育てる、わたしたちのレシピ帳。</div></div><button onclick="show('scan')">＋ レシピを追加</button></div>
+<div class="toolbar"><input id="search" placeholder="料理名・材料で検索…" oninput="renderLibrary()"><select id="filter" onchange="renderLibrary()"><option value="">すべてのカテゴリー</option><option>パスタ</option><option>前菜</option><option>メイン</option><option>デザート</option></select></div><div class="cards" id="libraryCards"></div>
+</section>
+<section id="scan" class="page hidden">
+<div class="eyebrow">IMPORT A RECIPE</div><div class="heading"><div><h1>レシピを取り込む</h1><div class="sub">手書きでも、印刷でも。原本を残してデータ化。</div></div></div>
+<div class="panel"><h2>原本をアップロード</h2><div class="drop"><div style="font-size:34px">▧</div><strong>レシピの写真・画像を選択</strong><p class="muted">スマホではカメラ撮影もできます。JPG・PNG対応</p><input type="file" id="photo" accept="image/*" capture="environment" onchange="previewPhoto(event)"><div id="preview"></div></div>
+<div class="notice">試作品では画像の添付・保存とレシピ編集を体験できます。手書き文字のAI OCR（日本語・イタリア語）は、認識API接続後に有効になります。読み取り結果を確認してから保存する設計です。</div>
+</div>
+<div class="panel" style="margin-top:16px"><h2>レシピ情報</h2><div class="formgrid">
+<div class="field"><label>料理名 / Recipe name</label><input id="rname" placeholder="例：ペペロンチーノ"></div>
+<div class="field"><label>カテゴリー</label><select id="rcat"><option>パスタ</option><option>前菜</option><option>メイン</option><option>デザート</option><option>その他</option></select></div>
+<div class="field"><label>原文の言語</label><select id="rlang"><option>日本語</option><option>Italiano</option><option>その他</option></select></div>
+<div class="field"><label>分量・人数</label><input id="rserves" placeholder="例：2人分"></div>
+<div class="field full"><label>材料（1行に1つ：材料名 — 分量）</label><textarea id="ring" placeholder="スパゲッティ — 160g&#10;にんにく — 2片&#10;唐辛子 — 1本"></textarea></div>
+<div class="field full"><label>調理手順（番号ごとに改行）</label><textarea id="rsteps" placeholder="たっぷりのお湯でパスタを茹でる。&#10;フライパンでにんにくと唐辛子を弱火で熱する。"></textarea></div>
+<div class="field full"><label>メモ・コツ</label><textarea id="rnotes" placeholder="火加減や仕上げのポイントなど"></textarea></div>
+</div><div class="actions"><button onclick="saveRecipe()">レシピを保存</button><button class="secondary" onclick="fillDemo()">サンプルを入力</button><button class="secondary" onclick="clearForm()">クリア</button></div></div>
+</section>
+<section id="detail" class="page hidden">
+<div class="eyebrow">RECIPE DETAILS</div><div class="heading"><div><h1 id="dtitle">レシピ</h1><div class="sub" id="dmeta"></div></div><div class="actions no-print"><button class="secondary" onclick="show('library')">← 一覧へ</button><button onclick="window.print()">印刷 / PDF</button></div></div>
+<div class="recipe-detail"><div class="panel"><h2>材料</h2><table class="ingredients" id="ding"></table><h2 style="margin-top:25px">調理手順</h2><ol class="steps" id="dsteps"></ol></div><div class="panel"><h2>原文・メモ</h2><div id="dnotes" class="muted"></div><div id="dphoto" style="margin-top:15px"></div><div class="notice">原文はそのまま保存されています。翻訳表示はAI翻訳機能の接続後に追加できます。</div><div class="actions no-print"><button class="secondary" onclick="toggleFavorite()">☆ お気に入り</button><button class="secondary" onclick="editCurrent()">編集</button></div></div></div>
+</section>
+<section id="shared" class="page hidden">
+<div class="eyebrow">SHARED WORKSPACE</div><div class="heading"><div><h1>共有メンバー</h1><div class="sub">このレシピ帳は、メンバー全員で編集できます。</div></div><button onclick="toast('メンバー招待はアカウント機能の接続後に利用できます')">＋ メンバーを招待</button></div>
+<div class="panel"><h2>メンバー</h2><div class="member"><div class="avatar">K</div><div style="flex:1"><strong>あなた</strong><div class="muted">オーナー</div></div><span class="tag">追加・編集</span></div><div class="member"><div class="avatar" style="background:#dce5d7">M</div><div style="flex:1"><strong>メンバー 2</strong><div class="muted">共有メンバー</div></div><span class="tag">追加・編集</span></div><div class="member"><div class="avatar" style="background:#ead9cc">A</div><div style="flex:1"><strong>メンバー 3</strong><div class="muted">共有メンバー</div></div><span class="tag">追加・編集</span></div></div>
+<div class="notice">この試作品は現在のブラウザ内にデータを保存します。複数端末・複数人でのリアルタイム共有には、ログインとクラウドデータベースの接続が必要です。</div>
+</section>
+</main></div><div id="toast" class="toast hidden"></div>
+<script>
+const starter=[
+{id:1,name:"ペペロンチーノ",cat:"パスタ",lang:"日本語",serves:"2人分",ing:"スパゲッティ — 160g\nにんにく — 2片\n唐辛子 — 1本\nオリーブオイル — 大さじ2\n塩 — 適量",steps:"たっぷりのお湯に塩を入れ、パスタを茹でる。\nフライパンにオリーブオイル、薄切りにしたにんにく、唐辛子を入れて弱火で熱する。\n茹で汁を加えて乳化させ、パスタを和える。",notes:"にんにくは焦がさない。仕上げにイタリアンパセリを散らしてもおいしい。",fav:true,author:"K"},
+{id:2,name:"トマトとバジルのパスタ",cat:"パスタ",lang:"日本語",serves:"2人分",ing:"パスタ — 160g\nトマト — 2個\nバジル — ひとつかみ\nにんにく — 1片\nオリーブオイル — 大さじ2",steps:"にんにくをオイルで弱火にかける。\nトマトを軽くつぶして加え、煮詰める。\n茹でたパスタとバジルを加えて和える。",notes:"トマトは形が少し残るくらいにつぶす。",fav:false,author:"M"},
+{id:3,name:"鶏もも肉の香草焼き",cat:"メイン",lang:"Italiano",serves:"2 persone",ing:"Cosce di pollo — 2\nRosmarino — q.b.\nAglio — 1 spicchio\nOlio d'oliva — 2 cucchiai",steps:"Condire il pollo con sale, pepe e rosmarino.\nRosolare in padella fino a doratura.\nCompletare la cottura a fuoco medio.",notes:"皮目をパリッと焼く。",fav:false,author:"A"}
+];
+let recipes=JSON.parse(localStorage.getItem("rn_recipes")||"null")||starter;let current=null;let photoData="";
+function persist(){localStorage.setItem("rn_recipes",JSON.stringify(recipes));document.getElementById("totalCount").textContent=recipes.length;document.getElementById("favCount").textContent=recipes.filter(r=>r.fav).length}
+function show(id){document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="home")renderHome();if(id==="library")renderLibrary();window.scrollTo(0,0)}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>show(b.dataset.page));
+function card(r){return `<article class="recipe" onclick="openRecipe(${r.id})"><div class="foodimg">${r.cat==="パスタ"?"🍝":r.cat==="メイン"?"🍗":r.cat==="デザート"?"🍰":"🥗"}</div><div class="recipebody"><h3>${esc(r.name)}</h3><div class="meta">${esc(r.lang)} · ${esc(r.serves||"分量未設定")}</div><span class="tag">${esc(r.cat)}</span>${r.fav?'<span class="tag">★ お気に入り</span>':""}</div></article>`}
+function renderHome(){document.getElementById("homeCards").innerHTML=recipes.slice().reverse().slice(0,3).map(card).join("");persist()}
+function renderLibrary(){let q=(document.getElementById("search").value||"").toLowerCase(),f=document.getElementById("filter").value;let a=recipes.filter(r=>(!f||r.cat===f)&&(`${r.name} ${r.ing} ${r.notes}`.toLowerCase().includes(q)));document.getElementById("libraryCards").innerHTML=a.length?a.map(card).join(""):'<div class="empty" style="padding:25px">レシピが見つかりません。</div>'}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function openRecipe(id){current=recipes.find(r=>r.id===id);if(!current)return;document.getElementById("dtitle").textContent=current.name;document.getElementById("dmeta").textContent=`${current.cat} · ${current.lang} · ${current.serves||""} · 作成者 ${current.author||"K"}`;document.getElementById("ding").innerHTML=current.ing.split("\n").filter(Boolean).map(x=>{let p=x.split("—");return `<tr><td>${esc(p[0])}</td><td>${esc(p.slice(1).join("—"))}</td></tr>`}).join("");document.getElementById("dsteps").innerHTML=current.steps.split("\n").filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("");document.getElementById("dnotes").textContent=current.notes||"メモはありません。";document.getElementById("dphoto").innerHTML=current.photo?`<img src="${current.photo}" style="width:100%;border-radius:12px">`:"";show("detail")}
+function previewPhoto(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{photoData=rd.result;document.getElementById("preview").innerHTML=`<img src="${photoData}" style="max-width:180px;max-height:180px;object-fit:contain;margin-top:12px;border-radius:10px">`};rd.readAsDataURL(f)}
+function saveRecipe(){let name=document.getElementById("rname").value.trim();if(!name){toast("料理名を入力してください");return}let id=Date.now();recipes.push({id,name,cat:document.getElementById("rcat").value,lang:document.getElementById("rlang").value,serves:document.getElementById("rserves").value,ing:document.getElementById("ring").value,steps:document.getElementById("rsteps").value,notes:document.getElementById("rnotes").value,photo:photoData,fav:false,author:"K"});persist();clearForm();toast("レシピを保存しました");show("library")}
+function clearForm(){["rname","rserves","ring","rsteps","rnotes"].forEach(id=>document.getElementById(id).value="");document.getElementById("photo").value="";document.getElementById("preview").innerHTML="";photoData=""}
+function fillDemo(){document.getElementById("rname").value="きのこのクリームパスタ";document.getElementById("rcat").value="パスタ";document.getElementById("rlang").value="日本語";document.getElementById("rserves").value="2人分";document.getElementById("ring").value="パスタ — 160g\nしめじ — 1/2パック\n生クリーム — 100ml\n粉チーズ — 大さじ2";document.getElementById("rsteps").value="パスタを表示時間より1分短く茹でる。\nきのこをオリーブオイルで炒める。\n生クリームと粉チーズを加え、パスタを和える。";document.getElementById("rnotes").value="黒こしょうをたっぷり。"}
+function toggleFavorite(){if(!current)return;current.fav=!current.fav;persist();toast(current.fav?"お気に入りに追加しました":"お気に入りから削除しました");openRecipe(current.id)}
+function editCurrent(){if(!current)return;show("scan");document.getElementById("rname").value=current.name;document.getElementById("rcat").value=current.cat;document.getElementById("rlang").value=current.lang;document.getElementById("rserves").value=current.serves;document.getElementById("ring").value=current.ing;document.getElementById("rsteps").value=current.steps;document.getElementById("rnotes").value=current.notes;toast("編集内容を入力欄に読み込みました。保存すると新しいレシピとして追加されます")}
+let toastTimer;function toast(s){let t=document.getElementById("toast");t.textContent=s;t.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("hidden"),2600)}
+renderHome();
+</script></body></html>
